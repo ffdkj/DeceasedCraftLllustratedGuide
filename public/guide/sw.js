@@ -22,7 +22,7 @@ const ASSETS = [
   "./textures/atlas.webp",
   "./manifest.webmanifest",
   "./icons/icon.svg",
-  "./icons/icon-192.webp",
+  "./icons/icon-192.png",
   "./icons/icon-512.webp",
   "./icons/apple-touch-icon.webp",
   "./images/monsters/normal.webp",
