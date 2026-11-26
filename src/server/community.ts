@@ -10,13 +10,16 @@ import { adminName } from './admin-auth.js';
 
 /* 对象存储（RustFS）：上传图与社区状态都放这里，容器重新部署不会丢。
    没配凭证时自动退回容器本地盘，方便本地开发。 */
-const endpoint = process.env.RUSTFS_ENDPOINT;
-const bucket = process.env.RUSTFS_BUCKET ?? 'wzsj-media';
-const accessKeyId = process.env.RUSTFS_ACCESS_KEY;
-const secretAccessKey = process.env.RUSTFS_SECRET_KEY;
+/* 对象存储配置：优先 S3_*，兼容旧的 RUSTFS_*（迁移期两套都可以）。
+   Cloudflare R2 同样走 S3 协议，换成 R2 只需要改这几项环境变量。 */
+const endpoint = process.env.S3_ENDPOINT ?? process.env.RUSTFS_ENDPOINT;
+const bucket = process.env.S3_BUCKET ?? process.env.RUSTFS_BUCKET ?? 'wzsj-media';
+const accessKeyId = process.env.S3_ACCESS_KEY ?? process.env.RUSTFS_ACCESS_KEY;
+const secretAccessKey = process.env.S3_SECRET_KEY ?? process.env.RUSTFS_SECRET_KEY;
+const region = process.env.S3_REGION ?? 'us-east-1';
 const s3 =
   endpoint && accessKeyId && secretAccessKey
-    ? new S3Client({ endpoint, region: 'us-east-1', forcePathStyle: true, credentials: { accessKeyId, secretAccessKey } })
+    ? new S3Client({ endpoint, region, forcePathStyle: true, credentials: { accessKeyId, secretAccessKey } })
     : null;
 const STORE_KEY = 'public/community/community.json';
 
