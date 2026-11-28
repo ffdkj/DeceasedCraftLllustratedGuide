@@ -126,10 +126,13 @@ app.notFound((c) => {
 });
 
 const port = Number(process.env.PORT) || 8787;
+/* HOST 可选：放到只经 Cloudflare Tunnel 访问的机器上时设 127.0.0.1，
+   进程就只监听本机，外网无法直连。不设则和以前一样监听全部网卡。 */
+const hostname = process.env.HOST;
 
-// 预热覆盖表（本地库为空时会从 RustFS 的 admin/state.json 回灌）
+// 预热覆盖表（本地库为空时会从 S3/R2 的 admin/state.json 回灌）
 await overridesReady();
 
-serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`wzsj-atlas listening on http://localhost:${info.port} (static root: ${staticRoot})`);
+serve({ fetch: app.fetch, port, hostname }, (info) => {
+  console.log(`wzsj-atlas listening on http://${hostname || 'localhost'}:${info.port} (static root: ${staticRoot})`);
 });
