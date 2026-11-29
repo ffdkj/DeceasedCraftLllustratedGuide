@@ -28,9 +28,19 @@ const accessKeyId = process.env.S3_ACCESS_KEY ?? process.env.RUSTFS_ACCESS_KEY;
 const secretAccessKey = process.env.S3_SECRET_KEY ?? process.env.RUSTFS_SECRET_KEY;
 const region = process.env.S3_REGION ?? 'us-east-1';
 
+const STRICT = process.argv.includes('--strict');
+
+/* CI（例如 Cloudflare Pages 构建）不一定要在这里上传资源：
+   图片/音频极少变动，本地或服务器跑一次即可。缺少凭证时默认只警告并跳过，
+   避免因为没配 S3_* 就把整条构建链打断（需要硬失败时加 --strict）。 */
 if (!endpoint || !accessKeyId || !secretAccessKey) {
-  console.error('缺少 S3_ENDPOINT / S3_ACCESS_KEY / S3_SECRET_KEY（本地放 .env）');
-  process.exit(1);
+  const msg = '缺少 S3_ENDPOINT / S3_ACCESS_KEY / S3_SECRET_KEY：跳过资源上传（本地放 .env，或在此配置环境变量）';
+  if (STRICT) {
+    console.error(msg);
+    process.exit(1);
+  }
+  console.warn('[skip] ' + msg);
+  process.exit(0);
 }
 
 const DRY = process.argv.includes('--dry');
