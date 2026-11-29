@@ -181,6 +181,24 @@ curl -sI -H 'Range: bytes=0-1023' https://wzsj.gor.dpdns.org/media/audio/hope.m4
 
 浏览器侧再确认：首页、`#/loot`、`#/bestiary`、`#/gear/guns`、`#/world/monsters`、后台登录与换图。
 
+## 7.5 Cloudflare 边缘加速（可选，但建议配）
+
+整站在 Tokyo 之后，**CF 边缘缓存是性能的主要来源**。建议的 Cache Rules（Rules → Cache Rules，Free 10 条）：
+
+| 优先级 | 匹配 | 设置 | 作用 |
+|---|---|---|---|
+| 1 | `http.request.uri.path matches "\\.(?:webp|png|jpg|m4a|woff2)$"` | Cache Everything + Edge TTL 1 年 | 图片/音频/字体完全由边缘出，几乎不回源 |
+| 2 | `http.request.uri.path matches "^/(js|css|data)/"` | Cache Everything + Edge TTL 4 小时 | 脚本与数据（本站已有此效果，确认即可） |
+| 3 | `http.request.uri.path eq "/" or http.request.uri.path eq "/index.html"` | Cache Everything + Edge TTL **60 秒** | 把每次导航回源省掉；后台换图的版本号最多延迟 1 分钟 |
+
+> 第 3 条是新的收益点：现在 HTML 是 `no-cache`，**每次打开页面都要跨洋回源一次**（实测 TTFB 1.15–1.41 s）。给它 60 秒边缘 TTL，绝大多数导航就变成边缘直出。
+> 代价：后台换图后最多 60 秒生效；需要立刻生效就 Purge URL。
+
+另外两条与缓存无关但建议保留：
+
+- **Brotli**：默认开启，`/js`、`/data` 这些靠它把 1.2 MB 压到 70 KB；
+- **Rocket Loader 关掉**：它会给回归测试带来噪声。
+
 ## 8. 迁移后要补的运维动作
 
 | 项 | 说明 |
@@ -189,7 +207,7 @@ curl -sI -H 'Range: bytes=0-1023' https://wzsj.gor.dpdns.org/media/audio/hope.m4
 | R2 版本 | 给 `wzsj-media` 开对象版本或生命周期，防误删 |
 | 日志 | `journalctl -u wzsj-atlas -f`；有需要再上 CF Logpush |
 | 隧道健康 | CF Zero Trust 面板会显示连接状态；掉线时边缘直接 502 |
-| 静态缓存 | 站点 JS/CSS 仍走 CF 4 小时规则；发布后如需立刻生效，Purge 对应 URL |
+| 静态缓存 | 见 7.5；发布后如需立刻生效，Purge 对应 URL |
 | 社区数据 | 建议后续把 `community.json` 也写进 R2，彻底摆脱"换机即丢" |
 
 ## 9. 不需要做的事
