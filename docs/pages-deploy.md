@@ -61,7 +61,7 @@ public/guide/images/guides/bg_home.webp → R2 键 images/guides/bg_home.webp
 | `/textures/*` `/icons/*` `/fonts/*` | `public, max-age=31536000, immutable` |
 | 全部 | `X-Content-Type-Options: nosniff` |
 
-`_redirects` 里有一条 `/*  /index.html  200`，未知路径回落单页（对齐 Node 版 `notFound` 的行为）。
+**不生成 `_redirects`**：`/* /index.html 200` 会被 Cloudflare 判定为无限循环（它先把 `/index.html` 归一化成 `/`，又命中同一条规则，返回 `code 100324`）。本站是 hash 路由，深链不经过服务端路径，无需回落规则；Workers 方案由 `wrangler.jsonc` 的 `assets.not_found_handling = single-page-application` 兜底。
 
 ## R2 侧已配置
 

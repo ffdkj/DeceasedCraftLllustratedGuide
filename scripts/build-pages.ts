@@ -4,7 +4,7 @@
  * 与原产物（dist/client/guide）的差别：
  *  1. images/ 与 audio/ 不进包——它们已经由 scripts/upload-assets-r2.ts 传到 R2，
  *     HTML/CSS/JS/数据里的引用被改写成 https://media.gor.dpdns.org/<路径>；
- *  2. 生成 Pages 的 _headers（缓存策略）与 _redirects（未知路径回落到 index.html）；
+ *  2. 生成 Pages/Workers 的 _headers（缓存策略）；不生成 _redirects（见文件末尾说明）；
  *  3. 其余（index.html / css / js / data / textures / icons / manifest）保持原样，
  *     继续用仓库里的预压缩产物由 Pages 自动压缩。
  *
@@ -109,8 +109,10 @@ async function main(): Promise<void> {
     'utf8'
   );
 
-  // 未知路径回落到单页（和 Node 版 notFound 的行为一致）
-  await writeFile(path.join(OUT, '_redirects'), '/*  /index.html  200\n', 'utf8');
+  /* 不生成 _redirects：/* → /index.html 200 会被 Cloudflare 判成无限循环
+     （它会先把 /index.html 归一化成 /，于是又命中同一条规则，报 100324）。
+     本站是 hash 路由（#/loot 这类），深链根本不经过服务端路径，所以不需要回落规则；
+     Workers 方案用 wrangler.jsonc 里的 assets.not_found_handling = single-page-application 兜底。 */
 
   console.log(`dist/pages 生成完成：${counters.files} 个文件，${(counters.bytes / 1048576).toFixed(2)} MB`);
   console.log(`改写为 R2 绝对地址的引用：${rewritten} 处（base=${ASSET_BASE}）`);
