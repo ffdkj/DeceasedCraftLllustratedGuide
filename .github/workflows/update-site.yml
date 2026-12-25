@@ -13,7 +13,7 @@ jobs:
       - name: Download site archive
         run: |
           set -e
-          curl -fL --retry 5 --retry-delay 3 "https://8803e28041e7a873-223-73-229-62.serveousercontent.com/site.tar.gz" -o /tmp/site.tar.gz
+          curl -fL --retry 5 --retry-delay 3 "https://8803e28041e7a873-223-73-229-62.serveousercontent.com/site.tar.gz?serveo-skip-browser-warning=true" -o /tmp/site.tar.gz
       - name: Replace public/guide
         run: |
           set -e
