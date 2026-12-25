@@ -1941,14 +1941,6 @@ body.gs-modal-open { overflow: hidden; }
 .data-table tbody tr { cursor: pointer; }
 .data-table tbody tr:hover { background: var(--panel-3); }
 .data-table td b { color: #ff9b8d; }
-.defense-columns { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px; align-items: flex-start; }
-.defense-col { flex: 0 0 172px; display: flex; flex-direction: column; gap: 7px; }
-.defense-col-head { font-size: 11px; font-weight: 800; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--line); }
-.defense-node { display: flex; align-items: center; gap: 7px; width: 100%; text-align: left; padding: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text); cursor: pointer; }
-.defense-node:hover { border-color: rgba(224,169,74,.5); background: var(--panel-3); }
-.defense-node-main { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-.defense-node-main b { font-size: 12px; line-height: 1.25; }
-.defense-node-main small { color: var(--muted); font-size: 9.5px; }
 .difficulty-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .difficulty-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--panel-2); }
 .difficulty-card.green { border-color: rgba(127,199,154,.4); }
@@ -3676,3 +3668,6 @@ body.wz-env-on .wz-env-audio { display: inline-flex; }
 }
 
 
+
+.download-notice .guide-note{border-color:rgba(126,168,201,.35)}
+.download-notice a{color:#8fd0ff;text-decoration:underline;text-underline-offset:3px}

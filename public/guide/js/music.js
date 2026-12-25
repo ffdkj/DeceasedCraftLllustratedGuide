@@ -337,7 +337,7 @@
   }
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && open) togglePanel(false);
+    if (e.key === "Escape" && open) { e.preventDefault(); togglePanel(false); fab.focus({preventScroll:true}); }
   });
 
   renderList();
